@@ -1,0 +1,16 @@
+import type { Config } from "tailwindcss"
+
+export default {
+  darkMode: "class", // enable dark mode by adding/removing "dark" class
+  content: [
+    "./components/**/*.{vue,js,ts}",
+    "./layouts/**/*.{vue,js,ts}",
+    "./pages/**/*.{vue,js,ts}",
+    "./app.vue",
+    "./plugins/**/*.{js,ts}",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+} satisfies Config

@@ -1,0 +1,90 @@
+CREATE TABLE roles (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(50) NOT NULL,  -- e.g., Technician, Coordinator, Assistant
+    description TEXT
+);
+
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100),
+    middle_name VARCHAR(255),
+    last_name VARCHAR(255),
+    role_name ENUM('ICT STAFF', 'ICT OFFICER', 'ICT MANAGER') DEFAULT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE categories (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(50) NOT NULL                    -- e.g., Laptop, Monitor, Printer
+);
+
+CREATE TABLE asset_statuses (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(50) NOT NULL                    -- e.g., In Use, In Storage, Under Repair, Retired
+);
+
+CREATE TABLE assets (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    asset_tag VARCHAR(50) UNIQUE NOT NULL,      -- Internal asset ID
+    serial_number VARCHAR(100),                 -- Manufacturer's serial
+    name VARCHAR(100) NOT NULL,                 -- e.g., Dell Latitude 5520
+    category_id INT,
+    status_id INT,
+    location VARCHAR(100),                      -- e.g., Room 204
+    assigned_to VARCHAR(100),                   -- Can be staff name, room, or dept
+    item_condition VARCHAR(50),                      -- e.g., Good, Fair, Damaged
+    purchase_date DATE,
+    warranty_expiry DATE,                       -- Optional
+    vendor_name VARCHAR(100),                   -- Optional (from procurement)
+    created_by INT,                             -- Who added it (user ID)
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (category_id) REFERENCES categories(id),
+    FOREIGN KEY (status_id) REFERENCES asset_statuses(id),
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+
+CREATE TABLE checkin_checkout_logs (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    asset_id INT NOT NULL,
+    action ENUM('Check-In', 'Check-Out') NOT NULL,
+    performed_by INT NOT NULL,                   -- User ID (ICT personnel)
+    assigned_to VARCHAR(100),                    -- Name/location the asset was given to
+    condition_notes TEXT,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (asset_id) REFERENCES assets(id),
+    FOREIGN KEY (performed_by) REFERENCES users(id)
+);
+
+CREATE TABLE maintenance_logs (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    asset_id INT NOT NULL,
+    date DATE NOT NULL,
+    issue TEXT NOT NULL,
+    action_taken TEXT,
+    performed_by INT NOT NULL,
+    cost DECIMAL(10, 2),
+    remarks TEXT,
+
+    FOREIGN KEY (asset_id) REFERENCES assets(id),
+    FOREIGN KEY (performed_by) REFERENCES users(id)
+);
+
+-- Optional logging of user actions (view/edit/delete)
+CREATE TABLE audit_logs (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    action VARCHAR(100),
+    description TEXT,
+    asset_id INT,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (asset_id) REFERENCES assets(id)
+);
