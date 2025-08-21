@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
       authenticated: true,
       user: {
         id: payload.user_id,
+        first_name: payload.user_first_name,
         role_name: payload.user_role,
       },
     }

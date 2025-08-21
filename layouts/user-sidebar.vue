@@ -3,15 +3,22 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <!-- Header -->
-      <div class="sidebar-header">
-        <h2>📦 ICT Inventory</h2>
+      <div class="sidebar-header flex items-center gap-2">
+        <Package class="w-6 h-6 text-pink-400" />
+        <h2 class="text-lg font-bold">ICT Inventory</h2>
       </div>
 
       <!-- Navigation -->
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav mt-6">
         <ul v-if="!isLoading && userRole">
           <li v-for="link in filteredLinks" :key="link.path">
-            <NuxtLink :to="link.path">{{ link.label }}</NuxtLink>
+            <NuxtLink :to="link.path" class="flex items-center gap-2 px-3 py-2 rounded-lg transition-colors" :class="{
+              'bg-pink-200 text-gray-900 font-semibold': $route.path === link.path,
+              'text-gray-200 hover:bg-gray-700': $route.path !== link.path
+            }">
+              <component :is="link.icon" class="w-5 h-5" />
+              <span>{{ link.label }}</span>
+            </NuxtLink>
           </li>
         </ul>
         <p v-else class="text-gray-400 text-sm">Loading menu...</p>
@@ -19,33 +26,58 @@
 
       <!-- Footer -->
       <div class="sidebar-footer">
-        <button @click="logout">🚪 Logout</button>
+        <button @click="logout" class="flex justify-center items-center gap-2 w-full px-5 py-2 rounded-lg 
+           bg-red-500 text-white hover:bg-red-600 transition-colors cursor-pointer">
+          <LogOut class="w-5 h-5" />
+          <span>Logout</span>
+        </button>
       </div>
     </aside>
 
-    <!-- Main content -->
-    <main class="main-content">
-      <slot />
-    </main>
+    <!-- Main layout wrapper -->
+    <div class="flex flex-col flex-1 min-h-screen">
+      <!-- Main content -->
+      <main class="flex-1 bg-gray-50 p-6">
+        <slot />
+      </main>
+
+      <!-- Global footer -->
+      <AppFooter />
+    </div>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { canAccess } from '@/utils/role-access'
+import AppFooter from '@/components/reusable/footer.vue'
+
+// lucide icons
+import {
+  Package,
+  Home,
+  Boxes,
+  RefreshCcw,
+  Wrench,
+  ListChecks,
+  Layers,
+  Building2,
+  Settings,
+  LogOut
+} from 'lucide-vue-next'
 
 const router = useRouter()
+const route = useRoute()
 const user = useState('user', () => null)
 
-// Fetch user **SSR-friendly** (runs on server and client)
-const { data: userData, pending, error } = await useFetch('/api/auth/cookie', {
+// Fetch user **SSR-friendly**
+const { data: userData, pending } = await useFetch('/api/auth/cookie', {
   server: true
 })
 
 if (userData.value?.user) {
-  // Store a plain JS object in Nuxt state
   user.value = { ...userData.value.user }
 }
 
@@ -55,15 +87,16 @@ const isLoading = computed(() => pending.value)
 // Current role
 const userRole = computed(() => user.value?.role_name || null)
 
-// Sidebar links
+// Sidebar links with icons
 const allLinks = [
-  { path: '/user/dashboard', label: 'Dashboard' },
-  { path: '/user/dashboard/assets', label: 'Assets' },
-  { path: '/user/dashboard/categories', label: 'Categories' },
-  { path: '/user/dashboard/checkin-checkout', label: 'Check-In/Out' },
-  { path: '/user/dashboard/maintenance', label: 'Maintenance' },
-  { path: '/user/dashboard/audit-logs', label: 'Audit Logs' },
-  { path: '/settings', label: 'Settings' },
+  { path: '/user/dashboard', label: 'Dashboard', icon: Home },
+  { path: '/user/assets', label: 'Assets', icon: Boxes },
+  { path: '/user/checkin-checkout', label: 'Check-In/Out', icon: RefreshCcw },
+  { path: '/user/maintenance', label: 'Maintenance', icon: Wrench },
+  { path: '/user/audit-logs', label: 'Audit Logs', icon: ListChecks },
+  { path: '/user/categories', label: 'Categories', icon: Layers },
+  { path: '/user/departments', label: 'Departments', icon: Building2 },
+  { path: '/settings', label: 'Settings', icon: Settings }
 ]
 
 // Filter links based on role
@@ -80,7 +113,6 @@ const logout = async () => {
   router.push('/user/login')
 }
 </script>
-
 
 <style scoped>
 .sidebar-layout {
@@ -99,66 +131,13 @@ const logout = async () => {
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
 }
 
-.sidebar-header h2 {
-  font-size: 1.5rem;
+.sidebar-header {
   margin-bottom: 1.5rem;
-  font-weight: 700;
-}
-
-.sidebar-nav ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.sidebar-nav li {
-  margin-bottom: 1rem;
-}
-
-.sidebar-nav a {
-  display: block;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  color: #ffffff;
-  text-decoration: none;
-  transition: background 0.2s ease;
-}
-
-.sidebar-nav a:hover {
-  background: #3e3e55;
-}
-
-.sidebar-nav a.router-link-exact-active {
-  background: #eebbc3;
-  color: #1e1e2f;
-  font-weight: bold;
 }
 
 .sidebar-footer {
   position: sticky;
   bottom: 0;
-  margin-top: auto; /* optional spacing */
-}
-
-.sidebar-footer button {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  background: #f44336;
-  border: none;
-  color: #fff;
-  font-weight: bold;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.sidebar-footer button:hover {
-  background: #d32f2f;
-}
-
-.main-content {
-  flex: 1;
-  background: #f4f4f4;
-  padding: 2rem;
+  margin-top: auto;
 }
 </style>

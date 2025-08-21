@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // Generate access token
-  const accessToken = jwt.sign({ user_id: user.id, user_role: user.role_name }, process.env.JWT_SECRET, { expiresIn: '1d' })
+  const accessToken = jwt.sign({ user_id: user.id, user_first_name: user.first_name, user_role: user.role_name }, process.env.JWT_SECRET, { expiresIn: '1d' })
 
   // Set access token as HTTP-only cookie
   setCookie(event, 'access_token', accessToken, {

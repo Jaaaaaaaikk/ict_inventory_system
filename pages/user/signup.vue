@@ -17,7 +17,7 @@
         <input v-model="confirmPassword" type="password" placeholder="Confirm Password" required
           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
         <button type="submit"
-          class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition duration-200">
+          class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition duration-200 cursor-pointer">
           Sign Up
         </button>
       </form>
@@ -43,11 +43,10 @@ const confirmPassword = ref('')
 const password = ref('')
 const router = useRouter()
 
-// Regex for letters only (allow spaces and hyphens if you want: /^[A-Za-z\s-]+$/)
-const nameRegex = /^[A-Za-z]+$/
+// Regex for names: letters only, allow spaces for multiple names
+const nameRegex = /^[A-Za-z]+(?: [A-Za-z]+)*$/
 
 const signup = async () => {
-  // Trim and validate required fields
   if (
     !username.value.trim() ||
     !firstName.value.trim() ||
@@ -58,23 +57,27 @@ const signup = async () => {
     toast.warning('Please fill in all required fields.')
     return
   }
-  // Validate names for letters only
+
   if (!nameRegex.test(firstName.value.trim())) {
-    toast.warning('First name should only contain letters.')
+    toast.warning('First name should only contain letters and spaces.')
     return
   }
+
   if (middleName.value.trim() && !nameRegex.test(middleName.value.trim())) {
-    toast.warning('Middle name should only contain letters (or leave it blank).')
+    toast.warning('Middle name should only contain letters and spaces (or leave blank).')
     return
   }
+
   if (!nameRegex.test(lastName.value.trim())) {
-    toast.warning('Last name should only contain letters.')
+    toast.warning('Last name should only contain letters and spaces.')
     return
   }
+
   if (password.value !== confirmPassword.value) {
-    toast.warning('Password do not match!') 
+    toast.warning('Passwords do not match!')
     return
   }
+
   try {
     await $fetch('/api/auth/signup', {
       method: 'POST',
@@ -96,4 +99,5 @@ const signup = async () => {
     }
   }
 }
+
 </script>

@@ -1,29 +1,24 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+  <div class="min-h-screen flex flex-col items-center justify-center bg-gray-100 px-4">
+
+    <!-- Logo / Header -->
+    <div class="mb-6 flex justify-center">
+      <div class="w-36 h-36 rounded-full shadow-lg bg-white flex items-center justify-center overflow-hidden">
+        <img src="/images/logo/felcris-icon-white.png" alt="Company Logo" class="w-32 h-32 object-contain" />
+      </div>
+    </div>
+
+    <!-- Login Modal -->
     <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 space-y-6">
       <h2 class="text-2xl font-semibold text-center text-gray-800">Login to Inventory</h2>
 
       <form @submit.prevent="login" class="space-y-4">
-        <input
-          v-model="username"
-          type="text"
-          placeholder="Username"
-          autocomplete="username"
-          required
-          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          v-model="password"
-          type="password"
-          placeholder="Password"
-          autocomplete="current-password"
-          required
-          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <button
-          type="submit"
-          class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-200 cursor-pointer"
-        >
+        <input v-model="username" type="text" placeholder="Username" autocomplete="username" required
+          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input v-model="password" type="password" placeholder="Password" autocomplete="current-password" required
+          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button type="submit"
+          class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-200 cursor-pointer">
           Login
         </button>
       </form>
@@ -50,7 +45,6 @@ const login = async () => {
     await $fetch('/api/auth/login', {
       method: 'POST',
       body: { username: username.value, password: password.value },
-      // No need for credentials: 'include' unless your API is on a different domain
     })
     toast.success('Logged in successfully!')
     router.push('/user/dashboard')
@@ -60,3 +54,6 @@ const login = async () => {
 }
 </script>
 
+<style scoped>
+/* Optional: subtle shadow for logo floating effect */
+</style>

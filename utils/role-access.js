@@ -1,12 +1,15 @@
 // utils/role-access.js
 export const roleAccess = {
-  '/user/dashboard/audit-logs': ['ICT MANAGER'],
-  '/user/dashboard/categories': ['ICT OFFICER', 'ICT MANAGER'],
+  '/user/audit-logs': ['ICT MANAGER'],
+  '/user/categories': ['ICT OFFICER', 'ICT MANAGER'],
   '/user/dashboard': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
-  '/user/dashboard/assets': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
-  '/user/dashboard/checkin-checkout': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
-  '/user/dashboard/maintenance': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
+  '/user/assets': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
+  '/user/checkin-checkout': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
+  '/user/dashboard': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
+  '/user/maintenance': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
   '/settings': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
+  '/user/departments': ['ICT MANAGER'],
+  
   // add more as needed
 }
 

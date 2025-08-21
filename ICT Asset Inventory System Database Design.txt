@@ -34,18 +34,20 @@ CREATE TABLE assets (
     name VARCHAR(100) NOT NULL,                 -- e.g., Dell Latitude 5520
     category_id INT,
     status_id INT,
-    location VARCHAR(100),                      -- e.g., Room 204
-    assigned_to VARCHAR(100),                   -- Can be staff name, room, or dept
-    item_condition VARCHAR(50),                      -- e.g., Good, Fair, Damaged
+    current_holder_department_id INT,                       -- e.g., IT Department
+    current_holder_name VARCHAR(255),                   -- Can be staff name, room, or dept
+    condition_id INT,                      -- e.g., Good, Fair, Damaged
     purchase_date DATE,
     warranty_expiry DATE,                       -- Optional
-    vendor_name VARCHAR(100),                   -- Optional (from procurement)
     created_by INT,                             -- Who added it (user ID)
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
+    updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES categories(id),
     FOREIGN KEY (status_id) REFERENCES asset_statuses(id),
-    FOREIGN KEY (created_by) REFERENCES users(id)
+    FOREIGN KEY (created_by) REFERENCES users(id),
+    FOREIGN KEY (current_holder_department_id) REFERENCES departments(id),
+    FOREIGN KEY (condition_id) REFERENCES conditions(id)
+
 );
 
 
@@ -55,11 +57,11 @@ CREATE TABLE checkin_checkout_logs (
     action ENUM('Check-In', 'Check-Out') NOT NULL,
     performed_by INT NOT NULL,                   -- User ID (ICT personnel)
     assigned_to VARCHAR(100),                    -- Name/location the asset was given to
-    condition_notes TEXT,
+    condition_id INT,
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-
     FOREIGN KEY (asset_id) REFERENCES assets(id),
-    FOREIGN KEY (performed_by) REFERENCES users(id)
+    FOREIGN KEY (performed_by) REFERENCES users(id),
+    FOREIGN KEY (condition_id) REFERENCES conditions(id)
 );
 
 CREATE TABLE maintenance_logs (
@@ -69,7 +71,6 @@ CREATE TABLE maintenance_logs (
     issue TEXT NOT NULL,
     action_taken TEXT,
     performed_by INT NOT NULL,
-    cost DECIMAL(10, 2),
     remarks TEXT,
 
     FOREIGN KEY (asset_id) REFERENCES assets(id),
@@ -87,4 +88,15 @@ CREATE TABLE audit_logs (
 
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (asset_id) REFERENCES assets(id)
+);
+
+CREATE TABLE departments (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL   -- e.g., ICT, Finance, HR
+);
+
+
+CREATE TABLE Conditions (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL -- e.g., Good, Fair, Damaged
 );
