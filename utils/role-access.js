@@ -8,6 +8,7 @@ export const roleAccess = {
   '/user/dashboard': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
   '/user/maintenance': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
   '/settings': ['ICT STAFF', 'ICT OFFICER', 'ICT MANAGER'],
+  '/user/user-management': ['ICT MANAGER'],
   '/user/departments': ['ICT MANAGER'],
   
   // add more as needed

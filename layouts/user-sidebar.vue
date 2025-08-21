@@ -96,6 +96,7 @@ const allLinks = [
   { path: '/user/audit-logs', label: 'Audit Logs', icon: ListChecks },
   { path: '/user/categories', label: 'Categories', icon: Layers },
   { path: '/user/departments', label: 'Departments', icon: Building2 },
+  { path: '/user/user-management', label: 'Users', icon: Building2 },
   { path: '/settings', label: 'Settings', icon: Settings }
 ]
 
