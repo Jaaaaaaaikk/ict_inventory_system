@@ -92,7 +92,8 @@ CREATE TABLE audit_logs (
 
 CREATE TABLE departments (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL   -- e.g., ICT, Finance, HR
+    name VARCHAR(100) NOT NULL,   -- e.g., ICT, Finance, HR
+    is_deleted TINYINT(1) DEFAULT 0
 );
 
 

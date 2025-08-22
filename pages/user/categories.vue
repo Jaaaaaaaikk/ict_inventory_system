@@ -138,14 +138,6 @@ const deleteCategory = (id) => {
   background: #d1d5db;
 }
 
-.btn-save {
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  background: #3b82f6;
-  color: white;
-  transition: background 0.2s;
-}
-
 .btn-save:hover {
   background: #2563eb;
 }

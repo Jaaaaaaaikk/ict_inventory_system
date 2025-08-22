@@ -89,7 +89,7 @@ const pendingUsers = ref([])
 // ✅ Fetch users from backend
 const loadUsers = async () => {
     try {
-        const res = await fetch("/api/ict-manager/load-users")
+        const res = await fetch("/api/users/load-users")
         const data = await res.json()
 
         activeUsers.value = data.filter((u) => u.role_name !== null)

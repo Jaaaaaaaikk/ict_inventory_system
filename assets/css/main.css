@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+
+.btn-save {
+  @apply bg-blue-600 text-white font-medium px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition;
+}
+
+.btn-edit {
+  @apply border border-yellow-400 text-yellow-600 px-3 py-1 rounded-lg hover:bg-yellow-100 transition;
+}
+
+.btn-delete {
+  @apply border border-red-500 text-red-600 px-3 py-1 rounded-lg hover:bg-red-100 transition;
+}

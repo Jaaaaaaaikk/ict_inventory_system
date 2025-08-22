@@ -8,7 +8,13 @@
       </button>
     </div>
 
-    <!-- Categories Table -->
+    <!-- 🔎 Search -->
+    <div>
+      <input v-model="searchQuery" type="text" placeholder="Search department..."
+        class="w-full md:w-1/3 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400" />
+    </div>
+
+    <!-- Departments Table -->
     <div class="overflow-x-auto bg-white rounded-lg shadow border border-gray-300">
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-100">
@@ -18,149 +24,172 @@
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
-          <tr v-for="cat in categories" :key="cat.id">
+          <tr v-for="cat in paginatedDepartments" :key="cat.id">
             <td class="px-6 py-4 text-gray-700">{{ cat.name }}</td>
             <td class="px-6 py-4 text-center flex justify-center gap-2">
               <button @click="openModal(cat)"
-                class="px-2 py-1 rounded border border-yellow-400 text-yellow-600 hover:bg-yellow-100 transition cursor-pointer">Edit</button>
+                class="px-2 py-1 rounded border border-yellow-400 text-yellow-600 hover:bg-yellow-100 transition cursor-pointer">
+                Edit
+              </button>
               <button @click="deleteDepartment(cat.id)"
-                class="px-2 py-1 rounded border border-red-500 text-red-600 hover:bg-red-100 transition cursor-pointer">Delete</button>
+                class="px-2 py-1 rounded border border-red-500 text-red-600 hover:bg-red-100 transition cursor-pointer">
+                Delete
+              </button>
             </td>
           </tr>
-          <tr v-if="categories.length === 0">
-            <td colspan="3" class="text-center text-gray-500 py-4">No categories found.</td>
+          <tr v-if="filteredDepartments.length === 0">
+            <td colspan="3" class="text-center text-gray-500 py-4">No departments found.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Add/Edit Modal -->
-    <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div class="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md animate-fadeIn relative">
-        <button @click="closeModal"
-          class="absolute top-3 right-3 text-gray-500 text-2xl hover:text-gray-700 cursor-pointer">✕</button>
-
-        <h2 class="text-xl font-semibold mb-4">{{ selectedDepartment ? 'Edit' : 'Add' }} Department</h2>
-
-        <input v-model="form.name" placeholder="Department Name" class="input-field w-full mb-4" />
-
-        <div class="flex justify-end gap-3">
-          <button @click="closeModal" class="btn-cancel cursor-pointer">Cancel</button>
-          <button @click="saveDepartment" class="btn-save cursor-pointer">
-            {{ selectedDepartment ? 'Update' : 'Add' }}
-          </button>
-        </div>
-      </div>
+    <!-- 🔹 Pagination Controls -->
+    <div v-if="totalPages > 1" class="flex justify-center items-center space-x-2 mt-4">
+      <button @click="currentPage--" :disabled="currentPage === 1"
+        class="px-3 py-1 border rounded disabled:opacity-50 cursor-pointer">
+        Prev
+      </button>
+      <span class="text-gray-700">Page {{ currentPage }} of {{ totalPages }}</span>
+      <button @click="currentPage++" :disabled="currentPage === totalPages"
+        class="px-3 py-1 border rounded disabled:opacity-50 cursor-pointer">
+        Next
+      </button>
     </div>
+
+    <!-- Modal Component -->
+    <AddDepartmentModal :show="showModal" :department="selectedDepartment" @close="closeModal" @save="saveDepartment" />
   </div>
 </template>
 
 <script setup>
-definePageMeta({ layout: 'user-sidebar' })
-import { ref, reactive } from 'vue'
-import { toast } from 'vue-sonner'
+definePageMeta({ layout: "user-sidebar" })
+import { ref, onMounted, computed } from "vue"
+import { toast } from "vue-sonner"
+import AddDepartmentModal from "@/components/reusable/add-department-modal.vue"
+import Swal from "sweetalert2"
 
-const categories = ref([
-  { id: 1, name: 'ICT Department' },
-  { id: 2, name: 'Engineering' }
-])
-
+const departments = ref([])
 const showModal = ref(false)
 const selectedDepartment = ref(null)
-const form = reactive({ name: '' })
+const searchQuery = ref("")
+
+// 🔹 Pagination states
+const currentPage = ref(1)
+const perPage = ref(10) // 👈 change this for ideal limit
+
+// Filtered list
+const filteredDepartments = computed(() => {
+  return departments.value.filter(dept =>
+    dept.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+  )
+})
+
+// Paginated departments
+const paginatedDepartments = computed(() => {
+  const start = (currentPage.value - 1) * perPage.value
+  const end = start + perPage.value
+  return filteredDepartments.value.slice(start, end)
+})
+
+// Total pages
+const totalPages = computed(() =>
+  Math.ceil(filteredDepartments.value.length / perPage.value)
+)
+
+// Load departments
+const loadDepartments = async () => {
+  try {
+    const res = await fetch("/api/departments/load-departments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include"
+    })
+    const data = await res.json()
+    if (data.success) {
+      departments.value = data.departments
+    } else {
+      toast.error(data.message || "Failed to fetch departments")
+    }
+  } catch (err) {
+    console.error(err)
+    toast.error("Something went wrong while loading departments")
+  }
+}
 
 const openModal = (department = null) => {
   selectedDepartment.value = department
-  form.name = department ? department.name : ''
   showModal.value = true
 }
 
 const closeModal = () => {
   showModal.value = false
   selectedDepartment.value = null
-  form.name = ''
 }
 
-const saveDepartment = () => {
-  if (!form.name.trim()) {
-    toast.error('department name is required')
-    return
-  }
+const saveDepartment = async (dept) => {
+  try {
+    const url = dept.id
+      ? "/api/departments/update-department"
+      : "/api/departments/add-department"
 
-  if (selectedDepartment.value) {
-    // Update existing department
-    selectedDepartment.value.name = form.name
-    toast.success('department updated successfully')
-  } else {
-    // Add new department
-    const newId = categories.value.length ? Math.max(...categories.value.map(c => c.id)) + 1 : 1
-    categories.value.push({ id: newId, name: form.name })
-    toast.success('department added successfully')
-  }
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(dept)
+    })
+    const data = await res.json()
 
-  closeModal()
+    if (data.success) {
+      toast.success(data.message || "Saved successfully")
+      await loadDepartments()
+      closeModal()
+    } else {
+      toast.error(data.message || "Failed to save department")
+    }
+  } catch (err) {
+    console.error(err)
+    toast.error("Something went wrong while saving department")
+  }
 }
 
-const deleteDepartment = (id) => {
-  if (confirm('Are you sure you want to delete this department?')) {
-    categories.value = categories.value.filter(c => c.id !== id)
-    toast.success('department deleted')
+const deleteDepartment = async (id) => {
+  const result = await Swal.fire({
+    title: "Are you sure?",
+    text: "This department will be moved to Trash. You can review it there before deciding to permanently delete it from the system.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#3085d6",
+    cancelButtonColor: "#d33",
+    confirmButtonText: "Yes, move it!",
+    cancelButtonText: "Cancel"
+  })
+
+  if (!result.isConfirmed) return
+
+  try {
+    const res = await fetch("/api/departments/delete-department", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id })
+    })
+    const data = await res.json()
+
+    if (data.success) {
+      Swal.fire("Deleted!", data.message || "Department deleted.", "success")
+      await loadDepartments()
+    } else {
+      Swal.fire("Error", data.message || "Failed to delete department", "error")
+    }
+  } catch (err) {
+    console.error(err)
+    Swal.fire("Error", "Something went wrong while deleting department", "error")
   }
 }
+
+onMounted(() => {
+  loadDepartments()
+})
 </script>
-
-<style scoped>
-.input-field {
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid #d1d5db;
-  outline: none;
-  transition: all 0.2s;
-}
-
-.input-field:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-}
-
-.btn-cancel {
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  background: #e5e7eb;
-  color: #111827;
-  transition: background 0.2s;
-}
-
-.btn-cancel:hover {
-  background: #d1d5db;
-}
-
-.btn-save {
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  background: #3b82f6;
-  color: white;
-  transition: background 0.2s;
-}
-
-.btn-save:hover {
-  background: #2563eb;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.2s ease-out;
-}
-</style>

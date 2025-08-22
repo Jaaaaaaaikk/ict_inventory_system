@@ -4,7 +4,7 @@
         <div class="flex justify-between items-center">
             <h1 class="text-2xl font-bold text-gray-900">Maintenance Logs</h1>
             <button @click="openAddModal"
-                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition cursor-pointer">
+                class="btn-save text-white px-4 py-2 rounded-lg transition cursor-pointer">
                 + Add Maintenance
             </button>
         </div>
