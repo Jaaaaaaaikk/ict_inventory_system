@@ -19,7 +19,7 @@
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-100">
           <tr>
-            <th class="px-6 py-3 text-left font-semibold text-gray-700">Name</th>
+            <th class="px-6 py-3 text-left font-semibold text-gray-700">Department Name</th>
             <th class="px-6 py-3 text-center font-semibold text-gray-700">Actions</th>
           </tr>
         </thead>

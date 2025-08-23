@@ -17,7 +17,7 @@
       </div>
 
       <button
-        class="mt-6 bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-blue-700 transition cursor-pointer"
+        class="btn-save mt-6 text-white font-semibold px-6 py-2 rounded-lg transition cursor-pointer"
         @click="openModal">
         Save Changes
       </button>

@@ -19,7 +19,9 @@ CREATE TABLE users (
 
 CREATE TABLE categories (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(50) NOT NULL                    -- e.g., Laptop, Monitor, Printer
+    name VARCHAR(50) NOT NULL,                    -- e.g., Laptop, Monitor, Printer
+    is_deleted TINYINT(1) DEFAULT 0
+
 );
 
 CREATE TABLE asset_statuses (
@@ -35,13 +37,13 @@ CREATE TABLE assets (
     category_id INT,
     status_id INT,
     current_holder_department_id INT,                       -- e.g., IT Department
-    current_holder_name VARCHAR(255),                   -- Can be staff name, room, or dept
     condition_id INT,                      -- e.g., Good, Fair, Damaged
     purchase_date DATE,
     warranty_expiry DATE,                       -- Optional
     created_by INT,                             -- Who added it (user ID)
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    is_deleted TINYINT(1) DEFAULT 0,
     FOREIGN KEY (category_id) REFERENCES categories(id),
     FOREIGN KEY (status_id) REFERENCES asset_statuses(id),
     FOREIGN KEY (created_by) REFERENCES users(id),
@@ -56,12 +58,15 @@ CREATE TABLE checkin_checkout_logs (
     asset_id INT NOT NULL,
     action ENUM('Check-In', 'Check-Out') NOT NULL,
     performed_by INT NOT NULL,                   -- User ID (ICT personnel)
-    assigned_to VARCHAR(100),                    -- Name/location the asset was given to
+    assigned_to_id INT NOT NULL,
     condition_id INT,
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    is_deleted TINYINT(1) DEFAULT 0,
     FOREIGN KEY (asset_id) REFERENCES assets(id),
     FOREIGN KEY (performed_by) REFERENCES users(id),
-    FOREIGN KEY (condition_id) REFERENCES conditions(id)
+    FOREIGN KEY (condition_id) REFERENCES conditions(id),
+    FOREIGN KEY (assigned_to_id) REFERENCES departments(id)
+
 );
 
 CREATE TABLE maintenance_logs (

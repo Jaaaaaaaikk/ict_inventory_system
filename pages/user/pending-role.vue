@@ -25,6 +25,6 @@ const router = useRouter()
 const logout = async () => {
   await $fetch('/api/auth/logout', { method: 'POST' })
   toast.success('You have been logged out.')
-  router.push('/user/login')
+  router.replace('/user/login')
 }
 </script>
